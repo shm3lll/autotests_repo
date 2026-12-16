@@ -1,0 +1,238 @@
+{
+  "info": {
+    "name": "JSONPlaceholder Users",
+    "description": "ЛР 5: тесты ресурса /users",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://jsonplaceholder.typicode.com"
+    }
+  ],
+  "item": [
+    {
+      "name": "GET user",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Статус-код 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Content-Type содержит application/json\", function () {",
+              "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+              "});",
+              "",
+              "pm.test(\"Время ответа меньше 2000 мс\", function () {",
+              "    pm.expect(pm.response.responseTime).to.be.below(2000);",
+              "});",
+              "",
+              "const user = pm.response.json();",
+              "",
+              "pm.test(\"Структура JSON: есть все обязательные поля\", function () {",
+              "    [\"id\", \"name\", \"username\", \"email\", \"address\", \"phone\", \"website\", \"company\"].forEach(function (field) {",
+              "        pm.expect(user).to.have.property(field);",
+              "    });",
+              "});",
+              "",
+              "pm.test(\"Типы полей: id - число, name - строка\", function () {",
+              "    pm.expect(user.id).to.be.a(\"number\");",
+              "    pm.expect(user.name).to.be.a(\"string\");",
+              "});",
+              "",
+              "pm.test(\"Значения полей: id = 1, username = Bret\", function () {",
+              "    pm.expect(user.id).to.eql(1);",
+              "    pm.expect(user.username).to.eql(\"Bret\");",
+              "});",
+              "",
+              "pm.test(\"Email имеет корректный формат\", function () {",
+              "    pm.expect(user.email).to.match(/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/);",
+              "});",
+              "",
+              "pm.test(\"Адрес содержит город и координаты\", function () {",
+              "    pm.expect(user.address).to.have.property(\"city\");",
+              "    pm.expect(user.address.geo).to.have.property(\"lat\");",
+              "    pm.expect(user.address.geo).to.have.property(\"lng\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/users/1",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "users",
+            "1"
+          ]
+        }
+      }
+    },
+    {
+      "name": "POST create user",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const sent = JSON.parse(pm.request.body.raw);",
+              "const created = pm.response.json();",
+              "",
+              "pm.test(\"Статус-код 201 Created\", function () {",
+              "    pm.response.to.have.status(201);",
+              "});",
+              "",
+              "pm.test(\"Content-Type содержит application/json\", function () {",
+              "    pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/json\");",
+              "});",
+              "",
+              "pm.test(\"В ответе есть присвоенный id (число)\", function () {",
+              "    pm.expect(created).to.have.property(\"id\");",
+              "    pm.expect(created.id).to.be.a(\"number\");",
+              "});",
+              "",
+              "pm.test(\"Поля созданного пользователя совпадают с отправленными\", function () {",
+              "    pm.expect(created.name).to.eql(sent.name);",
+              "    pm.expect(created.username).to.eql(sent.username);",
+              "    pm.expect(created.email).to.eql(sent.email);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Varvara Sokolova\",\n  \"username\": \"vsokolova\",\n  \"email\": \"varvara@example.com\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/users",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "users"
+          ]
+        }
+      }
+    },
+    {
+      "name": "PUT update user",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const sent = JSON.parse(pm.request.body.raw);",
+              "const updated = pm.response.json();",
+              "",
+              "pm.test(\"Статус-код 200\", function () {",
+              "    pm.response.to.have.status(200);",
+              "});",
+              "",
+              "pm.test(\"Структура JSON: есть поля id, name, username, email\", function () {",
+              "    [\"id\", \"name\", \"username\", \"email\"].forEach(function (field) {",
+              "        pm.expect(updated).to.have.property(field);",
+              "    });",
+              "});",
+              "",
+              "pm.test(\"id остался прежним (1)\", function () {",
+              "    pm.expect(updated.id).to.eql(1);",
+              "});",
+              "",
+              "pm.test(\"Поля обновлены в соответствии с запросом\", function () {",
+              "    pm.expect(updated.name).to.eql(sent.name);",
+              "    pm.expect(updated.email).to.eql(sent.email);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"id\": 1,\n  \"name\": \"Varvara Sokolova\",\n  \"username\": \"Bret\",\n  \"email\": \"varvara@example.com\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/users/1",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "users",
+            "1"
+          ]
+        }
+      }
+    },
+    {
+      "name": "GET missing user (404)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Статус-код 404 для несуществующего пользователя\", function () {",
+              "    pm.response.to.have.status(404);",
+              "});",
+              "",
+              "pm.test(\"Тело ответа - пустой JSON-объект\", function () {",
+              "    pm.expect(Object.keys(pm.response.json()).length).to.eql(0);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/users/9999",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "users",
+            "9999"
+          ]
+        }
+      }
+    }
+  ]
+}

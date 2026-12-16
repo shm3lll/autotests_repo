@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Форма обратной связи</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #eef0f4; margin: 0; padding: 24px; }
+    [hidden] { display: none !important; }
+    .card { width: 380px; margin: 0 auto; background: #fff; border-radius: 12px;
+            padding: 20px; box-shadow: 0 2px 10px rgba(0,0,0,.15); }
+    h1 { font-size: 22px; margin: 0 0 12px; }
+    label { display: block; font-size: 14px; margin: 10px 0 4px; }
+    input[type=text], input[type=email], input[type=tel], textarea {
+      width: 100%; box-sizing: border-box; padding: 8px; font-size: 15px;
+      border: 1px solid #bbb; border-radius: 6px; font-family: inherit; }
+    textarea { height: 80px; resize: vertical; }
+    .field-error { color: #b00020; font-size: 13px; margin-top: 3px; }
+    .consent { margin: 12px 0; font-size: 14px; }
+    .consent label { display: inline; }
+    button { width: 100%; padding: 10px; font-size: 15px; border: 0; border-radius: 6px;
+             background: #4a5bd4; color: #fff; cursor: pointer; }
+    #success { background: #e1f5e1; color: #1b5e20; padding: 14px; border-radius: 6px; font-size: 16px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Форма обратной связи</h1>
+
+    <form id="contact-form" novalidate>
+      <label for="name">Имя *</label>
+      <input id="name" name="name" type="text">
+      <div id="name-error" class="field-error" hidden>Введите имя (от 2 до 50 символов)</div>
+
+      <label for="email">Email *</label>
+      <input id="email" name="email" type="email">
+      <div id="email-error" class="field-error" hidden>Введите корректный email</div>
+
+      <label for="phone">Телефон</label>
+      <input id="phone" name="phone" type="tel" placeholder="+79991234567">
+      <div id="phone-error" class="field-error" hidden>Телефон: от 10 до 15 цифр, можно с «+»</div>
+
+      <label for="message">Сообщение *</label>
+      <textarea id="message" name="message"></textarea>
+      <div id="message-error" class="field-error" hidden>Сообщение: от 10 до 500 символов</div>
+
+      <div class="consent">
+        <input id="consent" name="consent" type="checkbox">
+        <label for="consent">Согласен на обработку персональных данных *</label>
+        <div id="consent-error" class="field-error" hidden>Необходимо согласие на обработку данных</div>
+      </div>
+
+      <button id="submit-btn" type="submit">Отправить</button>
+    </form>
+
+    <div id="success" hidden></div>
+  </div>
+
+  <script>
+    const form = document.getElementById("contact-form");
+    const rules = {
+      name: (v) => v.trim().length >= 2 && v.trim().length <= 50,
+      email: (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()),
+      phone: (v) => v === "" || /^\+?\d{10,15}$/.test(v.trim()),
+      message: (v) => v.trim().length >= 10 && v.trim().length <= 500,
+    };
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      let valid = true;
+      for (const field of Object.keys(rules)) {
+        const ok = rules[field](document.getElementById(field).value);
+        document.getElementById(field + "-error").hidden = ok;
+        valid = valid && ok;
+      }
+      const consentOk = document.getElementById("consent").checked;
+      document.getElementById("consent-error").hidden = consentOk;
+      valid = valid && consentOk;
+      if (!valid) return;
+
+      const box = document.getElementById("success");
+      box.textContent = "Спасибо, " + document.getElementById("name").value.trim() + "! Ваше сообщение отправлено.";
+      box.hidden = false;
+      form.hidden = true;
+    });
+  </script>
+</body>
+</html>

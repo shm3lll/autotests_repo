@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>Вход в систему</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #eef0f4; margin: 0; padding: 30px; }
+    [hidden] { display: none !important; }
+    .card { width: 340px; margin: 0 auto; background: #fff; border-radius: 12px;
+            padding: 22px; box-shadow: 0 2px 10px rgba(0,0,0,.15); }
+    .css-1x9k2 { background: #fff4d6; color: #7a5b00; font-size: 12px; text-align: center;
+                 padding: 6px; border-radius: 6px; margin-bottom: 14px; }
+    h1 { font-size: 22px; margin: 0 0 16px; }
+    label { display: block; font-size: 14px; margin: 10px 0 4px; }
+    .form-input { width: 100%; box-sizing: border-box; padding: 8px; font-size: 15px;
+                  border: 1px solid #bbb; border-radius: 6px; }
+    .remember { font-size: 14px; margin: 10px 0; }
+    .btn { padding: 9px 16px; font-size: 15px; border: 0; border-radius: 6px; cursor: pointer; }
+    .btn-primary { background: #4a5bd4; color: #fff; width: 100%; }
+    .link-muted { display: block; margin-top: 12px; font-size: 13px; color: #667; }
+    .alert { background: #ffe1e1; color: #a00; padding: 8px; border-radius: 6px;
+             font-size: 14px; margin-bottom: 10px; }
+    #logout-btn { background: #e3e6ec; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="css-1x9k2">Тестовый стенд для лабораторной работы</div>
+
+    <form id="login-form" novalidate>
+      <h1 id="page-title">Вход в систему</h1>
+      <div id="error" class="alert" hidden></div>
+      <label for="username">Имя пользователя</label>
+      <input id="username" name="username" class="form-input" type="text" autocomplete="off">
+      <label for="password">Пароль</label>
+      <input id="password" name="password" class="form-input" type="password" autocomplete="off">
+      <div class="remember">
+        <input id="remember" name="remember" type="checkbox">
+        <label for="remember" style="display:inline">Запомнить меня</label>
+      </div>
+      <button id="login-btn" class="btn btn-primary" type="submit">Войти</button>
+      <a class="link-muted" href="#">Забыли пароль?</a>
+    </form>
+
+    <div id="secure" hidden>
+      <h1>Личный кабинет</h1>
+      <p id="welcome"></p>
+      <button id="logout-btn" class="btn" type="button">Logout</button>
+    </div>
+  </div>
+
+  <script>
+    const USERS = { student: "Password123" };
+    const form = document.getElementById("login-form");
+    const secure = document.getElementById("secure");
+    const errorBox = document.getElementById("error");
+    const userInput = document.getElementById("username");
+    const passInput = document.getElementById("password");
+
+    function showError(text) { errorBox.textContent = text; errorBox.hidden = false; }
+
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const user = userInput.value.trim();
+      const pass = passInput.value;
+      if (user === "" || pass === "") { showError("Введите имя пользователя и пароль"); return; }
+      if (USERS[user] !== pass) { showError("Неверное имя пользователя или пароль"); return; }
+      errorBox.hidden = true;
+      form.hidden = true;
+      document.getElementById("welcome").textContent = "Добро пожаловать, " + user + "!";
+      secure.hidden = false;
+    });
+
+    document.getElementById("logout-btn").addEventListener("click", () => {
+      secure.hidden = true;
+      userInput.value = "";
+      passInput.value = "";
+      errorBox.hidden = true;
+      form.hidden = false;
+    });
+  </script>
+</body>
+</html>

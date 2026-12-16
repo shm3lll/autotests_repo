@@ -1,0 +1,47 @@
+name: Run autotests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    env:
+      HEADLESS: "1"   # UI-тесты запускают Chrome без окна
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Unit tests (lab 6)
+        run: python -m pytest lab6_unittest -v --junitxml=reports/unit.xml
+
+      - name: API tests (lab 5)
+        run: python -m pytest lab5_api -v --junitxml=reports/api.xml
+
+      - name: UI tests - login page (lab 3)
+        run: python -m pytest lab3_selenium -v --junitxml=reports/ui-lab3.xml
+
+      - name: UI tests - contact form (lab 4)
+        run: python -m pytest lab4_page_object -v --junitxml=reports/ui-lab4.xml
+
+      - name: Upload test reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-reports
+          path: reports/
